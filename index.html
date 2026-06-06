@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MicroLearn — 8085 & 8051 Instruction Sets</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+  <div class="nav-logo">
+    <span class="logo-chip">⬡</span>
+    <span class="logo-text">Micro<strong>Learn</strong></span>
+  </div>
+  <div class="nav-center">
+    <button class="nav-tab active" data-target="8085">8085 μP</button>
+    <button class="nav-tab" data-target="8051">8051 μC</button>
+    <button class="nav-tab" data-target="dashboard">Dashboard</button>
+  </div>
+  <div class="nav-right">
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="Search instruction…" autocomplete="off"/>
+      <span class="search-icon">⌕</span>
+    </div>
+    <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+      <span class="theme-icon">☽</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="heroSection">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Interactive Learning Platform</div>
+    <h1 class="hero-title">Master <span class="accent">Microprocessor</span><br/>Instructions</h1>
+    <p class="hero-sub">Explore every 8085 &amp; 8051 instruction with real-time timing diagrams,<br/>opcode tables, and interactive explanations.</p>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num" id="s8085">74</span><span class="stat-lbl">8085 Instructions</span></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num" id="s8051">111</span><span class="stat-lbl">8051 Instructions</span></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num" id="sLearned">0</span><span class="stat-lbl">Learned</span></div>
+    </div>
+    <button class="cta-btn" onclick="scrollToContent()">Start Learning <span>→</span></button>
+  </div>
+  <div class="hero-circuit">
+    <canvas id="circuitCanvas" width="480" height="380"></canvas>
+  </div>
+</section>
+
+<!-- ===== PROGRESS BAR ===== -->
+<div class="progress-bar-wrap">
+  <div class="progress-label">Overall Progress</div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-pct" id="progressPct">0%</div>
+</div>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="main-content" id="mainContent">
+
+  <!-- FILTER ROW -->
+  <div class="filter-row">
+    <div class="filter-group" id="filterGroup">
+      <button class="filter-btn active" data-cat="ALL">All</button>
+      <button class="filter-btn" data-cat="DATA">Data Transfer</button>
+      <button class="filter-btn" data-cat="ARITH">Arithmetic</button>
+      <button class="filter-btn" data-cat="LOGIC">Logic</button>
+      <button class="filter-btn" data-cat="BRANCH">Branch</button>
+      <button class="filter-btn" data-cat="STACK">Stack/IO</button>
+      <button class="filter-btn" data-cat="CONTROL">Control</button>
+    </div>
+    <div class="view-toggle">
+      <button class="view-btn active" data-view="grid" title="Grid view">⊞</button>
+      <button class="view-btn" data-view="list" title="List view">☰</button>
+    </div>
+  </div>
+
+  <!-- PROCESSOR SECTION -->
+  <section class="proc-section" id="section-8085">
+    <h2 class="section-title"><span class="proc-badge p8085">8085</span> Instruction Set</h2>
+    <div class="instr-grid" id="grid8085"></div>
+  </section>
+
+  <section class="proc-section hidden" id="section-8051">
+    <h2 class="section-title"><span class="proc-badge p8051">8051</span> Instruction Set</h2>
+    <div class="instr-grid" id="grid8051"></div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section class="proc-section hidden" id="section-dashboard">
+    <h2 class="section-title">📊 Learning Dashboard</h2>
+    <div class="dashboard-grid">
+      <div class="dash-card" id="dashProgress">
+        <h3>Progress Overview</h3>
+        <div class="donut-wrap">
+          <canvas id="donutChart" width="200" height="200"></canvas>
+          <div class="donut-center"><span id="donutPct">0%</span><small>Complete</small></div>
+        </div>
+      </div>
+      <div class="dash-card" id="dashCategory">
+        <h3>Category Breakdown</h3>
+        <div class="bar-chart" id="barChart"></div>
+      </div>
+      <div class="dash-card" id="dashRecent">
+        <h3>Recently Viewed</h3>
+        <ul class="recent-list" id="recentList"><li class="empty-state">No instructions viewed yet.</li></ul>
+      </div>
+      <div class="dash-card" id="dashStreak">
+        <h3>Session Stats</h3>
+        <div class="stats-grid">
+          <div class="mini-stat"><span id="st-viewed">0</span><label>Viewed</label></div>
+          <div class="mini-stat"><span id="st-learned">0</span><label>Learned</label></div>
+          <div class="mini-stat"><span id="st-8085">0</span><label>8085 Done</label></div>
+          <div class="mini-stat"><span id="st-8051">0</span><label>8051 Done</label></div>
+        </div>
+        <button class="reset-btn" onclick="resetProgress()">↺ Reset Progress</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ===== MODAL ===== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBox">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-header">
+      <div class="modal-proc-badge" id="mProcBadge"></div>
+      <div>
+        <h2 class="modal-mnemonic" id="mMnemonic"></h2>
+        <p class="modal-fullname" id="mFullname"></p>
+      </div>
+      <button class="mark-learned-btn" id="markLearnedBtn">☆ Mark Learned</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-cols">
+        <div class="info-col">
+          <div class="info-row"><span class="info-label">Opcode</span><code class="info-val" id="mOpcode"></code></div>
+          <div class="info-row"><span class="info-label">Category</span><span class="info-val" id="mCat"></span></div>
+          <div class="info-row"><span class="info-label">Bytes</span><span class="info-val" id="mBytes"></span></div>
+          <div class="info-row"><span class="info-label">T-States</span><span class="info-val" id="mTstates"></span></div>
+          <div class="info-row"><span class="info-label">Flags Affected</span><span class="info-val" id="mFlags"></span></div>
+          <div class="info-row"><span class="info-label">Syntax</span><code class="info-val" id="mSyntax"></code></div>
+        </div>
+        <div class="desc-col">
+          <div class="desc-box" id="mDesc"></div>
+          <div class="example-box">
+            <div class="example-label">Example</div>
+            <code id="mExample"></code>
+          </div>
+        </div>
+      </div>
+      <!-- Timing Diagram -->
+      <div class="timing-section">
+        <h3 class="timing-title">⏱ Timing Diagram</h3>
+        <div class="timing-wrap">
+          <canvas id="timingCanvas" width="780" height="220"></canvas>
+        </div>
+        <p class="timing-note" id="timingNote"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="js/script.js"></script>
+</body>
+</html>
